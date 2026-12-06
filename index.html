@@ -94,47 +94,58 @@
 
   /* MOBILE DESIGN */
   @media (max-width: 600px) {
-    body {
-      padding: 8px;
-    }
-
-    .container {
-      padding: 14px 10px;
-      border-radius: 8px;
-    }
-
-    h1 {
-      font-size: 22px;
-    }
-
-    .tabs {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin: 15px 0;
-    }
-
-    .tabs button {
-      flex: 0 0 auto;
-      padding: 9px 12px;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-
-    table {
-      min-width: 480px;
-    }
-
-    th, td {
-      padding: 10px 6px;
-      font-size: 13px;
-    }
-
-    input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-    }
+  body {
+    padding: 6px;
   }
+
+  .container {
+    padding: 12px 6px;
+    border-radius: 8px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  .tabs {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .tabs button {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+
+  .table-wrapper {
+    overflow-x: visible;
+  }
+
+  table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  th, td {
+    padding: 7px 2px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  th:first-child,
+  td:first-child {
+    width: 30%;
+    text-align: left;
+  }
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+}
+
 </style>
 
 </head>
