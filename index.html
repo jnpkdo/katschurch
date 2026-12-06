@@ -187,19 +187,34 @@ function renderTabs() {
 async function loadWomenR() {
   const { data, error } = await supabaseClient
     .from("members_name")
-    .select("full_name")
-    .eq("ministry_id", 1)
-    .order("full_name");
+    .select("*");
 
   if (error) {
     console.error(error);
     return;
   }
+  // Separate members by ministry ID
+  members["Women R"] = data
+    .filter(person => person.ministry_id === 1)
+    .map(person => person.name);
 
-  members["Women R"] = data.map(members_name => members_name.full_name);
-  console.log("AFTER:", members["Women R"]);
-  console.log("ALL MEMBERS:", members);
+  members["Women N"] = data
+  .filter(person => person.ministry_id === 2)
+  .map(person => person.name);
 
+  members["Men"] = data
+  .filter(person => person.ministry_id === 3)
+  .map(person => person.name);
+
+  members["Youth"] = data
+  .filter(person => person.ministry_id === 4)
+  .map(person => person.name);
+
+  members["Kids"] = data
+  .filter(person => person.ministry_id === 5)
+  .map(person => person.name);
+
+  console.log("All members:", members);
   renderTable();
 }
 
