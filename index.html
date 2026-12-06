@@ -147,8 +147,8 @@
     }
 
     input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
+      width: 10px;
+      height: 10px;
       margin: 0;
     }
   }
@@ -372,30 +372,30 @@
       );
 
       html = `
-    <tr>
-      <th colspan="${sundays.length + 1}" class="section-heading">
-        MEMBERS
-      </th>
-    </tr>
-    <tr><th>Name</th>
-  `;
+          <tr>
+            <th colspan="${sundays.length + 1}" class="section-heading">
+              MEMBERS
+            </th>
+          </tr>
+          <tr><th>Name</th>
+        `;
 
-  sundays.forEach(date => {
-    html += `<th>${date.getDate()}</th>`;
-  });
+        sundays.forEach(date => {
+          html += `<th>${date.getDate()}</th>`;
+        });
 
-  html += "</tr>";
+        html += "</tr>";
 
-  html += renderMemberRows(regularMembers, sundays);
+        html += renderMemberRows(regularMembers, sundays);
 
-  html += `
-    <tr>
-      <th colspan="${sundays.length + 1}" class="section-heading">
-        NON-MEMBERS
-      </th>
-    </tr>
-    <tr><th>Name</th>
-  `;
+        html += `
+          <tr>
+            <th colspan="${sundays.length + 1}" class="section-heading">
+              NON-MEMBERS
+            </th>
+          </tr>
+          <tr><th>Name</th>
+        `;
 
   sundays.forEach(date => {
     html += `<th>${date.getDate()}</th>`;
