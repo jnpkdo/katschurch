@@ -30,7 +30,6 @@
       color: #263b63;
       margin-bottom: 5px;
     }
-
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -40,19 +39,68 @@
 
     .tabs button {
       padding: 10px 16px;
-      border: 1px solid #263b63;
+      border: 1px solid #ddd;
       background: white;
-      color: #263b63;
+      color: #333;
       border-radius: 6px;
       cursor: pointer;
+      transition: 0.2s;
     }
 
-    .tabs button.active,
-    .weekly-tab-row button.active {
-      background: #263b63;
+    /* Women R - Red */
+    .tabs button:nth-child(1) {
+      border-color: #D96C6C;
+      color: #D96C6C;
+    }
+
+    .tabs button:nth-child(1).active {
+      background: #D96C6C;
       color: white;
     }
 
+    /* Women N - Orange */
+    .tabs button:nth-child(2) {
+      border-color: #E69A45;
+      color: #D1842F;
+    }
+
+    .tabs button:nth-child(2).active {
+      background: #E69A45;
+      color: white;
+    }
+
+    /* Men - Blue */
+    .tabs button:nth-child(3) {
+      border-color: #568CCB;
+      color: #568CCB;
+    }
+
+    .tabs button:nth-child(3).active {
+      background: #568CCB;
+      color: white;
+    }
+
+    /* Youth - Green */
+    .tabs button:nth-child(4) {
+      border-color: #65A779;
+      color: #65A779;
+    }
+
+    .tabs button:nth-child(4).active {
+      background: #65A779;
+      color: white;
+    }
+
+    /* Kids - Yellow */
+    .tabs button:nth-child(5) {
+      border-color: #D6B83F;
+      color: #A88C18;
+    }
+
+    .tabs button:nth-child(5).active {
+      background: #D6B83F;
+      color: white;
+    }
     .weekly-tab-row {
       width: 100%;
       margin: -10px 0 20px;
@@ -181,6 +229,26 @@
       font-size: 17px;
       margin: 20px 0 10px;
     }
+
+    .add-member-btn {
+      margin-left: 8px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 50%;
+      background: #e8efff;
+      color: #263b63;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .add-member-btn:hover {
+      background: #d5e2ff;
+    }
+
+
+
 
     /* MOBILE DESIGN */
     @media (max-width: 600px) {
@@ -485,7 +553,34 @@
       let html = "";
 
       if (title) {
-        html += `<h3 class="section-title">${title}</h3>`;
+        let addButton = "";
+
+        // Show + only for sections that can add non-members
+        if (
+          title === "Women N" ||
+          title === "NON-MEMBERS" ||
+          title === "Kids"
+        ) {
+          let ministryId = selectedGroup === "Women N" ? 2 :
+                           selectedGroup === "Men" ? 3 :
+                           selectedGroup === "Youth" ? 4 :
+                           selectedGroup === "Kids" ? 5 : null;
+
+          if (ministryId) {
+            addButton = `
+              <button class="add-member-btn"
+                onclick="addNonMember(${ministryId})"
+                title="Add non-member">+</button>
+            `;
+          }
+        }
+
+        html += `
+          <h3 class="section-title">
+            ${title}
+            ${addButton}
+          </h3>
+        `;
       }
 
       html += `
@@ -503,12 +598,9 @@
 
       html += renderMemberRows(people, sundays);
 
-      // Add a total only when requested.
-      // For Men/Youth, the last section shows the combined total.
       if (totalPeople) {
         html += renderTotalRow(totalPeople, sundays);
       } else if (title === "") {
-        // Women R, Women N, and Kids keep their original total row.
         html += renderTotalRow(people, sundays);
       }
 
@@ -519,7 +611,6 @@
 
       return html;
     }
-
 
     function renderWeeklyTotal() {
       const month = document.getElementById("month").value;
@@ -617,7 +708,22 @@
 
     async function updateAttendance(memberId, serviceDate, isChecked) {
       const key = `${memberId}-${serviceDate}`;
+      // Check if the attendance date is already in the past
+       const today = new Date();
+       today.setHours(0, 0, 0, 0);
 
+       const selectedDate = new Date(serviceDate + "T00:00:00");
+
+       if (selectedDate < today) {
+         const confirmed = confirm(
+           "This is a past attendance date. Do you still want to make changes?"
+         );
+
+         if (!confirmed) {
+           renderTable();
+           return;
+         }
+       }
       if (isChecked) {
         const { error } = await supabaseClient
           .from("attendance")
@@ -663,6 +769,30 @@
         selectedGroup === "Weekly Total" ? "" : selectedGroup;
 
       loadAllMembers();
+    }
+
+    async function addNonMember(ministryId) {
+      const name = prompt("Enter name of new non-member:");
+
+      if (!name || !name.trim()) return;
+
+      const { error } = await supabase
+        .from("members_name")
+        .insert({
+          name: name.trim(),
+          ministry_id: ministryId,
+          member_type: "non-member"
+        });
+
+      if (error) {
+        alert("Error adding member: " + error.message);
+        return;
+      }
+
+      alert("Non-member added successfully!");
+
+      await loadAllMembers();
+      renderTable();
     }
 
 
