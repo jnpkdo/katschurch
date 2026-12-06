@@ -255,38 +255,62 @@ function renderTabs() {
   });
 }
 
-async function loadWomenR() {
+async function loadAllMembers() {
   const { data, error } = await supabaseClient
     .from("members_name")
-    .select("*")
+    .select("id, name, ministry_id")
     .order("name");
 
   if (error) {
-    console.error(error);
+    console.error("Error loading members:", error.message);
     return;
   }
-  // Separate members by ministry ID
-  members["Women R"] = data
-    .filter(person => person.ministry_id === 1)
-    .map(person => person.name);
 
-  members["Women N"] = data
-  .filter(person => person.ministry_id === 2)
-  .map(person => person.name);
+  members["Women R"] = data.filter(p => Number(p.ministry_id) === 1);
+  members["Women N"] = data.filter(p => Number(p.ministry_id) === 2);
+  members["Men"] = data.filter(p => Number(p.ministry_id) === 3);
+  members["Youth"] = data.filter(p => Number(p.ministry_id) === 4);
+  members["Kids"] = data.filter(p => Number(p.ministry_id) === 5);
 
-  members["Men"] = data
-  .filter(person => person.ministry_id === 3)
-  .map(person => person.name);
+  await loadAttendanceForMonth();
+}
 
-  members["Youth"] = data
-  .filter(person => person.ministry_id === 4)
-  .map(person => person.name);
 
-  members["Kids"] = data
-  .filter(person => person.ministry_id === 5)
-  .map(person => person.name);
+function formatDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
 
-  console.log("All members:", members);
+  return `${year}-${month}-${day}`;
+}
+
+async function loadAttendanceForMonth() {
+  const month = document.getElementById("month").value;
+
+  const [year, monthNumber] = month.split("-").map(Number);
+
+  const startDate = `${month}-01`;
+  const nextMonth = new Date(year, monthNumber, 1);
+  const endDate = formatDate(nextMonth);
+
+  const { data, error } = await supabaseClient
+    .from("attendance")
+    .select("member_id, service_date")
+    .gte("service_date", startDate)
+    .lt("service_date", endDate);
+
+  if (error) {
+    console.error("Error loading attendance:", error.message);
+    return;
+  }
+
+  attendance = {};
+
+  data.forEach(record => {
+    const key = `${record.member_id}-${record.service_date}`;
+    attendance[key] = true;
+  });
+
   renderTable();
 }
 
@@ -303,18 +327,19 @@ function renderTable() {
 
   html += "</tr>";
 
-  members[selectedGroup].forEach(name => {
-    html += `<tr><td>${name}</td>`;
+  members[selectedGroup].forEach(person => {
+    html += `<tr><td>${person.name}</td>`;
 
     sundays.forEach(date => {
-      const key = `${month}-${selectedGroup}-${name}-${date.getDate()}`;
+      const serviceDate = formatDate(date);
+      const key = `${person.id}-${serviceDate}`;
       const checked = attendance[key] ? "checked" : "";
 
       html += `
         <td>
           <input type="checkbox"
             ${checked}
-            onchange="updateAttendance('${key}', this.checked)">
+            onchange="updateAttendance(${person.id}, '${serviceDate}', this.checked)">
         </td>`;
     });
 
@@ -324,8 +349,10 @@ function renderTable() {
   html += `<tr class="total"><td>TOTAL</td>`;
 
   sundays.forEach(date => {
-    const total = members[selectedGroup].filter(name => {
-      const key = `${month}-${selectedGroup}-${name}-${date.getDate()}`;
+    const serviceDate = formatDate(date);
+
+    const total = members[selectedGroup].filter(person => {
+      const key = `${person.id}-${serviceDate}`;
       return attendance[key];
     }).length;
 
@@ -337,8 +364,43 @@ function renderTable() {
   table.innerHTML = html;
 }
 
-function updateAttendance(key, checked) {
-  attendance[key] = checked;
+async function updateAttendance(memberId, serviceDate, isChecked) {
+  const key = `${memberId}-${serviceDate}`;
+
+  if (isChecked) {
+    const { error } = await supabaseClient
+      .from("attendance")
+      .insert({
+        member_id: memberId,
+        service_date: serviceDate
+      });
+
+    if (error) {
+      console.error("Error saving attendance:", error.message);
+      alert("Attendance could not be saved. Please try again.");
+      renderTable();
+      return;
+    }
+
+    attendance[key] = true;
+
+  } else {
+    const { error } = await supabaseClient
+      .from("attendance")
+      .delete()
+      .eq("member_id", memberId)
+      .eq("service_date", serviceDate);
+
+    if (error) {
+      console.error("Error deleting attendance:", error.message);
+      alert("Attendance could not be updated. Please try again.");
+      renderTable();
+      return;
+    }
+
+    delete attendance[key];
+  }
+
   renderTable();
 }
 
@@ -346,7 +408,7 @@ function render() {
   renderTabs();
   document.getElementById("groupTitle").textContent =
     selectedGroup;
-  loadWomenR();
+  loadAllMembers();
 }
 
 document.getElementById("month").addEventListener("change", render);
