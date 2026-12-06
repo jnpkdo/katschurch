@@ -47,9 +47,82 @@
       cursor: pointer;
     }
 
-    .tabs button.active {
+    .tabs button.active,
+    .weekly-tab-row button.active {
       background: #263b63;
       color: white;
+    }
+
+    .weekly-tab-row {
+      width: 100%;
+      margin: -10px 0 20px;
+    }
+
+    .weekly-tab-row button {
+      display: block;
+      width: 100%;
+      padding: 10px 16px;
+      border: 1px solid #263b63;
+      background: white;
+      color: #263b63;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .weekly-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .weekly-card {
+      border: 1px solid #d9deea;
+      border-radius: 10px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .weekly-card h3 {
+      color: #263b63;
+      font-size: 16px;
+      margin: 0 0 12px;
+    }
+
+    .weekly-counts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .weekly-count {
+      border-radius: 8px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .weekly-count.adults {
+      background: #eaf0fa;
+      color: #263b63;
+    }
+
+    .weekly-count.kids {
+      background: #fff1df;
+      color: #86531b;
+    }
+
+    .weekly-count .number {
+      display: block;
+      font-size: 28px;
+      font-weight: bold;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .weekly-count .label {
+      font-size: 12px;
+      font-weight: bold;
     }
 
     .table-wrapper {
@@ -169,6 +242,28 @@
         font-size: 15px;
         margin-top: 18px;
       }
+
+      .weekly-tab-row {
+        margin-top: -10px;
+      }
+
+      .weekly-tab-row button {
+        padding: 9px 10px;
+        font-size: 14px;
+      }
+
+      .weekly-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .weekly-card {
+        padding: 12px;
+      }
+
+      .weekly-count .number {
+        font-size: 25px;
+      }
     }
   </style>
 </head>
@@ -183,6 +278,10 @@
     <input type="month" id="month" value="2026-12">
 
     <div class="tabs" id="tabs"></div>
+
+    <div class="weekly-tab-row">
+      <button type="button" id="weeklyTotalTab">WEEKLY TOTAL</button>
+    </div>
 
     <h2 id="groupTitle"></h2>
 
@@ -275,6 +374,13 @@
 
         tabs.appendChild(button);
       });
+
+      const weeklyButton = document.getElementById("weeklyTotalTab");
+      weeklyButton.classList.toggle("active", selectedGroup === "Weekly Total");
+      weeklyButton.onclick = () => {
+        selectedGroup = "Weekly Total";
+        render();
+      };
     }
 
 
@@ -415,10 +521,72 @@
     }
 
 
+    function renderWeeklyTotal() {
+      const month = document.getElementById("month").value;
+      const sundays = getSundays(month);
+      const content = document.getElementById("attendanceContent");
+
+      const adultMembers = [
+        ...members["Women R"],
+        ...members["Women N"],
+        ...members["Men"],
+        ...members["Youth"]
+      ];
+
+      if (sundays.length === 0) {
+        content.innerHTML = "<p>No Sundays in this month.</p>";
+        return;
+      }
+
+      let html = '<div class="weekly-summary">';
+
+      sundays.forEach(date => {
+        const serviceDate = formatDate(date);
+
+        const adultTotal = adultMembers.filter(person =>
+          attendance[`${person.id}-${serviceDate}`]
+        ).length;
+
+        const kidsTotal = members["Kids"].filter(person =>
+          attendance[`${person.id}-${serviceDate}`]
+        ).length;
+
+        const dateLabel = date.toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric"
+        });
+
+        html += `
+          <section class="weekly-card">
+            <h3>Sunday, ${dateLabel}</h3>
+            <div class="weekly-counts">
+              <div class="weekly-count adults">
+                <span class="number">${adultTotal}</span>
+                <span class="label">ADULTS</span>
+              </div>
+              <div class="weekly-count kids">
+                <span class="number">${kidsTotal}</span>
+                <span class="label">KIDS</span>
+              </div>
+            </div>
+          </section>
+        `;
+      });
+
+      html += "</div>";
+      content.innerHTML = html;
+    }
+
+
     function renderTable() {
       const month = document.getElementById("month").value;
       const sundays = getSundays(month);
       const content = document.getElementById("attendanceContent");
+
+      if (selectedGroup === "Weekly Total") {
+        renderWeeklyTotal();
+        return;
+      }
 
       if (selectedGroup === "Men" || selectedGroup === "Youth") {
         const groupMembers = members[selectedGroup];
@@ -491,7 +659,8 @@
     function render() {
       renderTabs();
 
-      document.getElementById("groupTitle").textContent = selectedGroup;
+      document.getElementById("groupTitle").textContent =
+        selectedGroup === "Weekly Total" ? "" : selectedGroup;
 
       loadAllMembers();
     }
