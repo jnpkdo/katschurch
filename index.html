@@ -146,11 +146,18 @@
       text-align: left;
     }
 
-    input[type="checkbox"] {
-      width: 10px;
-      height: 10px;
-      margin: 0;
-    }
+    /* Make Sunday columns more compact */
+      #attendanceTable th:not(:first-child),
+      #attendanceTable td:not(:first-child) {
+        width: 48px;
+        padding: 8px 2px;
+      }
+
+      #attendanceTable input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+      }
   }
 
 </style>
