@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,370 +5,327 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JFAAC Katsutadai Attendance</title>
 
-
-<style>
-  * {
-  box-sizing: border-box;
-  }
-
-  body {
-  font-family: Arial, sans-serif;
-  background: #f5f6fa;
-  margin: 0;
-  padding: 20px;
-  }
-
-  .container {
-  width: 100%;
-  max-width: 900px;
-  margin: auto;
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  }
-
-  h1 {
-  color: #263b63;
-  margin-bottom: 5px;
-  }
-
-  .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 20px 0;
-  }
-
-  .tabs button {
-  padding: 10px 16px;
-  border: 1px solid #263b63;
-  background: white;
-  color: #263b63;
-  border-radius: 6px;
-  cursor: pointer;
-  }
-
-  .tabs button.active {
-  background: #263b63;
-  color: white;
-  }
-
-  .table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  }
-
-  table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 480px;
-  }
-
-  th, td {
-  padding: 12px 8px;
-  border-bottom: 1px solid #ddd;
-  text-align: center;
-  }
-
-  th:first-child, td:first-child {
-  text-align: left;
-  }
-
-  th {
-  background: #f0f2f7;
-  }
-
-  input[type="checkbox"] {
-  width: 19px;
-  height: 19px;
-  cursor: pointer;
-  accent-color: #263b63;
-  }
-
-  .total {
-  font-weight: bold;
-  background: #edf1f8;
-  }
-
-  /* MOBILE DESIGN */
-  @media (max-width: 600px) {
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
     body {
-      padding: 10px;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      margin: 0;
+      padding: 20px;
     }
 
     .container {
-      padding: 16px 12px;
+      width: 100%;
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 25px;
       border-radius: 12px;
     }
 
     h1 {
-      font-size: 21px;
+      color: #263b63;
+      margin-bottom: 5px;
     }
 
     .tabs {
       display: flex;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      gap: 7px;
-      margin: 16px 0;
-      padding-bottom: 5px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0;
     }
 
     .tabs button {
-      flex: 0 0 auto;
-      padding: 9px 13px;
-      font-size: 13px;
-      white-space: nowrap;
+      padding: 10px 16px;
+      border: 1px solid #263b63;
+      background: white;
+      color: #263b63;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tabs button.active {
+      background: #263b63;
+      color: white;
     }
 
     .table-wrapper {
-      overflow-x: hidden;
-    }
-
-    table {
       width: 100%;
-      min-width: 0;
-      table-layout: fixed;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 20px;
     }
 
-    th, td {
-      padding: 10px 3px;
-      font-size: 18px;
+    .attendance-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 480px;
+    }
+
+    .attendance-table th,
+    .attendance-table td {
+      padding: 12px 8px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    .attendance-table th:first-child,
+    .attendance-table td:first-child {
+      width: 25%;
+      text-align: left;
       overflow-wrap: anywhere;
     }
 
-    th:first-child,
-    td:first-child {
-      width: 25%;
-      text-align: left;
+    .attendance-table th {
+      background: #f0f2f7;
     }
 
-    /* Make Sunday columns more compact */
-      #attendanceTable th:not(:first-child),
-      #attendanceTable td:not(:first-child) {
-        width: 48px;
-        padding: 8px 2px;
+    .attendance-table input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      cursor: pointer;
+      accent-color: #263b63;
+      vertical-align: middle;
+    }
+
+    .attendance-table .total {
+      font-weight: bold;
+      background: #edf1f8;
+    }
+
+    .section-title {
+      color: #263b63;
+      font-size: 17px;
+      margin: 20px 0 10px;
+    }
+
+    /* MOBILE DESIGN */
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
       }
 
-      #attendanceTable input[type="checkbox"] {
+      .container {
+        padding: 16px 12px;
+        border-radius: 12px;
+      }
+
+      h1 {
+        font-size: 21px;
+      }
+
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 7px;
+        margin: 16px 0;
+        padding-bottom: 5px;
+      }
+
+      .tabs button {
+        flex: 0 0 auto;
+        padding: 9px 13px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .table-wrapper {
+        overflow-x: hidden;
+      }
+
+      .attendance-table {
+        min-width: 0;
+        width: 100%;
+        table-layout: fixed;
+      }
+
+      .attendance-table th,
+      .attendance-table td {
+        padding: 9px 2px;
+        font-size: 13px;
+      }
+
+      .attendance-table th:first-child,
+      .attendance-table td:first-child {
+        width: 25%;
+      }
+
+      .attendance-table input[type="checkbox"] {
         width: 16px;
         height: 16px;
-        margin: 0;
       }
-  }
 
-</style>
-
+      .section-title {
+        font-size: 15px;
+        margin-top: 18px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-<div class="container">
+  <div class="container">
 
-  <h1>JFAAC Katsutadai Attendance</h1>
-  <p>Sunday Service Attendance</p>
+    <h1>JFAAC Katsutadai Attendance</h1>
+    <p>Sunday Service Attendance</p>
 
-  <label for="month">Select Month:</label>
-  <input type="month" id="month" value="2026-12">
+    <label for="month">Select Month:</label>
+    <input type="month" id="month" value="2026-12">
 
-  <div class="tabs" id="tabs"></div>
+    <div class="tabs" id="tabs"></div>
 
-  <h2 id="groupTitle"></h2>
+    <h2 id="groupTitle"></h2>
 
     <div id="attendanceContent"></div>
 
-</div>
+  </div>
 
+  <!-- Supabase library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- Supabase library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://jwzujesqwuzgdsnwuqyp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_2mDK2uVhzEYIUCTZlRK3RA_lZNJEpp4";
 
-<script>
-  const SUPABASE_URL = "https://jwzujesqwuzgdsnwuqyp.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_2mDK2uVhzEYIUCTZlRK3RA_lZNJEpp4";
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+    console.log("Supabase connected!");
 
-  console.log("Supabase connected!");
+    async function testConnection() {
+      const { data, error } = await supabaseClient
+        .from("ministries")
+        .select("*");
 
-  async function testConnection() {
-    const { data, error } = await supabaseClient
-      .from("ministries")
-      .select("*");
-
-    if (error) {
-      console.error("Supabase error:", error.message);
-    } else {
-      console.log("Supabase data:", data);
-    }
-  }
-
-  testConnection();
-
-
-  const members = {
-    "Women R": [],
-    "Women N": [],
-    "Men": [],
-    "Youth": [],
-    "Kids": []
-  };
-
-  let selectedGroup = "Women R";
-  let attendance = {};
-
-
-  function getSundays(month) {
-    const [year, m] = month.split("-").map(Number);
-    const dates = [];
-
-    const date = new Date(year, m - 1, 1);
-
-    while (date.getMonth() === m - 1) {
-      if (date.getDay() === 0) {
-        dates.push(new Date(date));
+      if (error) {
+        console.error("Supabase error:", error.message);
+      } else {
+        console.log("Supabase data:", data);
       }
-      date.setDate(date.getDate() + 1);
     }
 
-    return dates;
-  }
+    testConnection();
 
 
-  function renderTabs() {
-    const tabs = document.getElementById("tabs");
-    tabs.innerHTML = "";
+    const members = {
+      "Women R": [],
+      "Women N": [],
+      "Men": [],
+      "Youth": [],
+      "Kids": []
+    };
 
-    Object.keys(members).forEach(group => {
-      const button = document.createElement("button");
-      button.textContent = group;
+    let selectedGroup = "Women R";
+    let attendance = {};
 
-      if (group === selectedGroup) {
-        button.classList.add("active");
+
+    function getSundays(month) {
+      const [year, monthNumber] = month.split("-").map(Number);
+      const dates = [];
+      const date = new Date(year, monthNumber - 1, 1);
+
+      while (date.getMonth() === monthNumber - 1) {
+        if (date.getDay() === 0) {
+          dates.push(new Date(date));
+        }
+        date.setDate(date.getDate() + 1);
       }
 
-      button.onclick = () => {
-        selectedGroup = group;
-        render();
-      };
-
-      tabs.appendChild(button);
-    });
-  }
-
-
-  async function loadAllMembers() {
-    const { data, error } = await supabaseClient
-      .from("members_name")
-      .select("id, name, ministry_id, member_type")
-      .order("name");
-
-    if (error) {
-      console.error("Error loading members:", error.message);
-      return;
+      return dates;
     }
 
-    members["Women R"] = data.filter(p => Number(p.ministry_id) === 1);
-    members["Women N"] = data.filter(p => Number(p.ministry_id) === 2);
-    members["Men"] = data.filter(p => Number(p.ministry_id) === 3);
-    members["Youth"] = data.filter(p => Number(p.ministry_id) === 4);
-    members["Kids"] = data.filter(p => Number(p.ministry_id) === 5);
 
-    await loadAttendanceForMonth();
-  }
+    function formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
 
-
-  function formatDate(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  }
-
-
-  async function loadAttendanceForMonth() {
-    const month = document.getElementById("month").value;
-
-    const [year, monthNumber] = month.split("-").map(Number);
-
-    const startDate = `${month}-01`;
-    const nextMonth = new Date(year, monthNumber, 1);
-    const endDate = formatDate(nextMonth);
-
-    const { data, error } = await supabaseClient
-      .from("attendance")
-      .select("member_id, service_date")
-      .gte("service_date", startDate)
-      .lt("service_date", endDate);
-
-    if (error) {
-      console.error("Error loading attendance:", error.message);
-      return;
+      return `${year}-${month}-${day}`;
     }
 
-    attendance = {};
 
-    data.forEach(record => {
-      const key = `${record.member_id}-${record.service_date}`;
-      attendance[key] = true;
-    });
+    function renderTabs() {
+      const tabs = document.getElementById("tabs");
+      tabs.innerHTML = "";
 
-    renderTable();
-  }
+      Object.keys(members).forEach(group => {
+        const button = document.createElement("button");
+        button.textContent = group;
+
+        if (group === selectedGroup) {
+          button.classList.add("active");
+        }
+
+        button.onclick = () => {
+          selectedGroup = group;
+          render();
+        };
+
+        tabs.appendChild(button);
+      });
+    }
 
 
-  function renderMemberRows(people, sundays) {
-    let html = "";
+    async function loadAllMembers() {
+      const { data, error } = await supabaseClient
+        .from("members_name")
+        .select("id, name, ministry_id, member_type")
+        .order("name");
 
-    people.forEach(person => {
-      html += `<tr><td>${person.name}</td>`;
+      if (error) {
+        console.error("Error loading members:", error.message);
+        return;
+      }
 
-      sundays.forEach(date => {
-        const serviceDate = formatDate(date);
-        const key = `${person.id}-${serviceDate}`;
-        const checked = attendance[key] ? "checked" : "";
+      members["Women R"] = data.filter(p => Number(p.ministry_id) === 1);
+      members["Women N"] = data.filter(p => Number(p.ministry_id) === 2);
+      members["Men"] = data.filter(p => Number(p.ministry_id) === 3);
+      members["Youth"] = data.filter(p => Number(p.ministry_id) === 4);
+      members["Kids"] = data.filter(p => Number(p.ministry_id) === 5);
 
-        html += `
-          <td>
-            <input type="checkbox"
-              ${checked}
-              onchange="updateAttendance(${person.id}, '${serviceDate}', this.checked)">
-          </td>`;
+      await loadAttendanceForMonth();
+    }
+
+
+    async function loadAttendanceForMonth() {
+      const month = document.getElementById("month").value;
+      const [year, monthNumber] = month.split("-").map(Number);
+
+      const startDate = `${month}-01`;
+      const nextMonth = new Date(year, monthNumber, 1);
+      const endDate = formatDate(nextMonth);
+
+      const { data, error } = await supabaseClient
+        .from("attendance")
+        .select("member_id, service_date")
+        .gte("service_date", startDate)
+        .lt("service_date", endDate);
+
+      if (error) {
+        console.error("Error loading attendance:", error.message);
+        return;
+      }
+
+      attendance = {};
+
+      data.forEach(record => {
+        const key = `${record.member_id}-${record.service_date}`;
+        attendance[key] = true;
       });
 
-      html += "</tr>";
-    });
-
-    return html;
-  }
+      renderTable();
+    }
 
 
-
-  function renderTable() {
-    const month = document.getElementById("month").value;
-    const sundays = getSundays(month);
-    const content = document.getElementById("attendanceContent");
-
-    // Create a separate table for each section
-    function createSection(title, people) {
-      let html = `
-        <h3 class="section-title">${title}</h3>
-        <div class="table-wrapper">
-          <table>
-            <tr>
-              <th>Name</th>
-      `;
-
-      sundays.forEach(date => {
-        html += `<th>${date.getDate()}</th>`;
-      });
-
-      html += `</tr>`;
+    function renderMemberRows(people, sundays) {
+      let html = "";
 
       people.forEach(person => {
         html += `<tr><td>${person.name}</td>`;
@@ -388,10 +344,15 @@
           `;
         });
 
-        html += `</tr>`;
+        html += "</tr>";
       });
 
-      html += `<tr class="total"><td>TOTAL</td>`;
+      return html;
+    }
+
+
+    function renderTotalRow(people, sundays) {
+      let html = `<tr class="total"><td>TOTAL</td>`;
 
       sundays.forEach(date => {
         const serviceDate = formatDate(date);
@@ -404,98 +365,136 @@
         html += `<td>${total}</td>`;
       });
 
-      html += `</tr></table></div>`;
+      html += "</tr>";
+      return html;
+    }
+
+
+    function createSection(title, people, sundays, totalPeople = null) {
+      let html = "";
+
+      if (title) {
+        html += `<h3 class="section-title">${title}</h3>`;
+      }
+
+      html += `
+        <div class="table-wrapper">
+          <table class="attendance-table">
+            <tr>
+              <th>Name</th>
+      `;
+
+      sundays.forEach(date => {
+        html += `<th>${date.getDate()}</th>`;
+      });
+
+      html += "</tr>";
+
+      html += renderMemberRows(people, sundays);
+
+      // Add a total only when requested.
+      // For Men/Youth, the last section shows the combined total.
+      if (totalPeople) {
+        html += renderTotalRow(totalPeople, sundays);
+      } else if (title === "") {
+        // Women R, Women N, and Kids keep their original total row.
+        html += renderTotalRow(people, sundays);
+      }
+
+      html += `
+          </table>
+        </div>
+      `;
 
       return html;
     }
 
 
-    if (selectedGroup === "Men" || selectedGroup === "Youth") {
+    function renderTable() {
+      const month = document.getElementById("month").value;
+      const sundays = getSundays(month);
+      const content = document.getElementById("attendanceContent");
 
-      const groupMembers = members[selectedGroup];
+      if (selectedGroup === "Men" || selectedGroup === "Youth") {
+        const groupMembers = members[selectedGroup];
 
-      const regularMembers = groupMembers.filter(
-        p => p.member_type === "member"
-      );
+        const regularMembers = groupMembers.filter(
+          person => person.member_type === "member"
+        );
 
-      const nonMembers = groupMembers.filter(
-        p => p.member_type === "non-member"
-      );
+        const nonMembers = groupMembers.filter(
+          person => person.member_type === "non-member"
+        );
 
-      content.innerHTML =
-        createSection("MEMBERS", regularMembers) +
-        createSection("NON-MEMBERS", nonMembers);
+        // Two separate tables, with ONE combined total
+        content.innerHTML =
+          createSection("MEMBERS", regularMembers, sundays) +
+          createSection("NON-MEMBERS", nonMembers, sundays, groupMembers);
 
-    } else {
-
-      // Women and Kids keep their original single table
-      content.innerHTML = createSection(
-        "",
-        members[selectedGroup]
-      );
-    }
-  }
-
-
-
-  async function updateAttendance(memberId, serviceDate, isChecked) {
-    const key = `${memberId}-${serviceDate}`;
-
-    if (isChecked) {
-      const { error } = await supabaseClient
-        .from("attendance")
-        .insert({
-          member_id: memberId,
-          service_date: serviceDate
-        });
-
-      if (error) {
-        console.error("Error saving attendance:", error.message);
-        alert("Attendance could not be saved. Please try again.");
-        renderTable();
-        return;
+      } else {
+        // Women R, Women N, and Kids remain as one table
+        content.innerHTML = createSection(
+          "",
+          members[selectedGroup],
+          sundays
+        );
       }
-
-      attendance[key] = true;
-
-    } else {
-      const { error } = await supabaseClient
-        .from("attendance")
-        .delete()
-        .eq("member_id", memberId)
-        .eq("service_date", serviceDate);
-
-      if (error) {
-        console.error("Error deleting attendance:", error.message);
-        alert("Attendance could not be updated. Please try again.");
-        renderTable();
-        return;
-      }
-
-      delete attendance[key];
     }
 
-    renderTable();
-  }
+
+    async function updateAttendance(memberId, serviceDate, isChecked) {
+      const key = `${memberId}-${serviceDate}`;
+
+      if (isChecked) {
+        const { error } = await supabaseClient
+          .from("attendance")
+          .insert({
+            member_id: memberId,
+            service_date: serviceDate
+          });
+
+        if (error) {
+          console.error("Error saving attendance:", error.message);
+          alert("Attendance could not be saved. Please try again.");
+          renderTable();
+          return;
+        }
+
+        attendance[key] = true;
+
+      } else {
+        const { error } = await supabaseClient
+          .from("attendance")
+          .delete()
+          .eq("member_id", memberId)
+          .eq("service_date", serviceDate);
+
+        if (error) {
+          console.error("Error deleting attendance:", error.message);
+          alert("Attendance could not be updated. Please try again.");
+          renderTable();
+          return;
+        }
+
+        delete attendance[key];
+      }
+
+      renderTable();
+    }
 
 
-  function render() {
-    renderTabs();
+    function render() {
+      renderTabs();
 
-    document.getElementById("groupTitle").textContent =
-      selectedGroup;
+      document.getElementById("groupTitle").textContent = selectedGroup;
 
-    loadAllMembers();
-  }
-
-
-  document.getElementById("month").addEventListener("change", render);
-
-  render();
-
-</script>
+      loadAllMembers();
+    }
 
 
+    document.getElementById("month").addEventListener("change", render);
 
+    render();
+  </script>
 </body>
 </html>
