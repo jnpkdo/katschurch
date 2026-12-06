@@ -6,84 +6,137 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JFAAC Katsutadai Attendance</title>
 
-  <style>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f6fa;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+  }
+
+  h1 {
+    color: #263b63;
+    margin-bottom: 5px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0;
+  }
+
+  .tabs button {
+    padding: 10px 16px;
+    border: 1px solid #263b63;
+    background: white;
+    color: #263b63;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .tabs button.active {
+    background: #263b63;
+    color: white;
+  }
+
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 480px;
+  }
+
+  th, td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+  }
+
+  th:first-child, td:first-child {
+    text-align: left;
+  }
+
+  th {
+    background: #f0f2f7;
+  }
+
+  input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    cursor: pointer;
+    accent-color: #263b63;
+  }
+
+  .total {
+    font-weight: bold;
+    background: #edf1f8;
+  }
+
+  /* MOBILE DESIGN */
+  @media (max-width: 600px) {
     body {
-      font-family: Arial, sans-serif;
-      background: #f5f6fa;
-      margin: 0;
-      padding: 20px;
+      padding: 8px;
     }
 
     .container {
-      max-width: 900px;
-      margin: auto;
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
+      padding: 14px 10px;
+      border-radius: 8px;
     }
 
     h1 {
-      color: #263b63;
-      margin-bottom: 5px;
+      font-size: 22px;
     }
 
     .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 20px 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin: 15px 0;
     }
 
     .tabs button {
-      padding: 10px 16px;
-      border: 1px solid #263b63;
-      background: white;
-      color: #263b63;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .tabs button.active {
-      background: #263b63;
-      color: white;
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      font-size: 13px;
+      white-space: nowrap;
     }
 
     table {
-      width: 100%;
-      border-collapse: collapse;
       min-width: 480px;
     }
 
     th, td {
-      padding: 12px 8px;
-      border-bottom: 1px solid #ddd;
-      text-align: center;
-    }
-
-    th:first-child, td:first-child {
-      text-align: left;
-    }
-
-    th {
-      background: #f0f2f7;
+      padding: 10px 6px;
+      font-size: 13px;
     }
 
     input[type="checkbox"] {
-      width: 19px;
-      height: 19px;
-      cursor: pointer;
-      accent-color: #263b63;
+      width: 20px;
+      height: 20px;
     }
+  }
+</style>
 
-    .total {
-      font-weight: bold;
-      background: #edf1f8;
-    }
-
-    .table-wrapper {
-      overflow-x: auto;
-    }
-  </style>
 </head>
 
 <body>
@@ -137,10 +190,10 @@
 
 const members = {
   "Women R": [],
-  "Women N": ["Sophia", "Miki", "Grace", "LJ"],
-  "Men": ["Yoshi", "Noel", "Bong", "Ronnel"],
-  "Youth": ["Obed", "Joshua", "Daniel", "Mark"],
-  "Kids": ["Hannah", "Samuel", "David", "Esther"]
+  "Women N": [],
+  "Men": [],
+  "Youth": [],
+  "Kids": []
 };
 
 
@@ -187,7 +240,8 @@ function renderTabs() {
 async function loadWomenR() {
   const { data, error } = await supabaseClient
     .from("members_name")
-    .select("*");
+    .select("*")
+    .order("name");
 
   if (error) {
     console.error(error);
