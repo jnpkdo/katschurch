@@ -152,9 +152,67 @@
         .error {
             color: #d32f2f;
         }
+        /* SUMMARY */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .summary-card {
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            font-size: 26px;
+            margin: 0 0 5px;
+        }
+
+        .summary-card p {
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .total {
+            background: #e8eaf6;
+            color: #283593;
+        }
+
+        .done {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .pending {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        @media (max-width: 400px) {
+            .summary {
+                gap: 7px;
+            }
+
+            .summary-card {
+                padding: 12px 5px;
+            }
+
+            .summary-card h3 {
+                font-size: 22px;
+            }
+
+            .summary-card p {
+                font-size: 10px;
+            }
+        }
+
+
 
         /* MOBILE */
-
         @media (max-width: 600px) {
 
             body {
@@ -206,6 +264,25 @@
 
         <h1>Evangelism Tracker</h1>
         <p class="subtitle">JFAAC Katsutadai</p>
+
+        <div class="summary">
+
+            <div class="summary-card total">
+                <h3 id="totalCount">0</h3>
+                <p>Total Non-Members</p>
+            </div>
+
+            <div class="summary-card done">
+                <h3 id="evangelizedCount">0</h3>
+                <p>Evangelized</p>
+            </div>
+
+            <div class="summary-card pending">
+                <h3 id="pendingCount">0</h3>
+                <p>Pending</p>
+            </div>
+
+        </div>
 
         <!-- WOMEN -->
 
@@ -295,6 +372,7 @@
             SUPABASE_KEY
         );
 
+        console.log("Supabase connected!");
 
         // ===================================
         // MINISTRY IDs
@@ -424,6 +502,10 @@
                 renderTable("menTable", men, recordMap);
                 renderTable("youthTable", youth, recordMap);
 
+                // UPDATE SUMMARY
+
+                updateSummary(nonMembers, recordMap);
+
             }
 
             catch (error) {
@@ -442,8 +524,8 @@
                         `;
 
                     });
-
                 alert("Unable to load data. Please check your Supabase connection.");
+                console.error("Loading error:", error);
 
             }
 
@@ -583,6 +665,7 @@
                     ? formatDate(today)
                     : "—";
 
+                await loadMembers();
             }
 
             catch (error) {
@@ -603,6 +686,33 @@
                 checkbox.disabled = false;
 
             }
+
+        }
+
+
+        // ===================================
+        // UPDATE SUMMARY
+        // ===================================
+
+        function updateSummary(members, recordMap) {
+
+            const total = members.length;
+
+            const evangelized = members.filter(member => {
+
+                const record = recordMap.get(String(member.id));
+
+                return record?.evangelized === true;
+
+            }).length;
+
+            const pending = total - evangelized;
+
+            document.getElementById("totalCount").textContent = total;
+
+            document.getElementById("evangelizedCount").textContent = evangelized;
+
+            document.getElementById("pendingCount").textContent = pending;
 
         }
 
