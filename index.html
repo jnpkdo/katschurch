@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JFAAC Katsutadai Attendance</title>
 
-  <style>
+ <style>
     * {
       box-sizing: border-box;
     }
@@ -564,33 +564,27 @@
     function createSection(title, people, sundays, totalPeople = null) {
       let html = "";
 
-      if (title) {
-        let addButton = "";
+      let showAddButton =
+        ((selectedGroup === "Men" || selectedGroup === "Youth") &&
+          title === "NON-MEMBERS");
 
-        // Show + only for sections that can add non-members
-        if (
-          title === "Women N" ||
-          title === "NON-MEMBERS" ||
-          title === "Kids"
-        ) {
-          let ministryId = selectedGroup === "Women N" ? 2 :
-                           selectedGroup === "Men" ? 3 :
-                           selectedGroup === "Youth" ? 4 :
-                           selectedGroup === "Kids" ? 5 : null;
+      let ministryId =
+        selectedGroup === "Women N" ? 2 :
+        selectedGroup === "Men" ? 3 :
+        selectedGroup === "Youth" ? 4 :
+        selectedGroup === "Kids" ? 5 : null;
 
-          if (ministryId) {
-            addButton = `
-              <button class="add-member-btn"
-                onclick="addNonMember(${ministryId})"
-                title="Add non-member">+</button>
-            `;
-          }
-        }
-
+        if (title || showAddButton) {
         html += `
           <h3 class="section-title">
-            ${title}
-            ${addButton}
+            <span>${title}</span>
+            ${
+              showAddButton
+                ? `<button class="add-member-btn"
+                    onclick="addNonMember(${ministryId})"
+                    title="Add non-member">+</button>`
+                : ""
+            }
           </h3>
         `;
       }
@@ -777,8 +771,21 @@
     function render() {
       renderTabs();
 
-      document.getElementById("groupTitle").textContent =
-        selectedGroup === "Weekly Total" ? "" : selectedGroup;
+      const groupTitle = document.getElementById("groupTitle");
+
+      groupTitle.innerHTML =
+        selectedGroup === "Weekly Total"
+          ? ""
+          : `
+            <span>${selectedGroup}</span>
+            ${
+              ["Women N", "Kids"].includes(selectedGroup)
+                ? `<button class="add-member-btn"
+                     onclick="addNonMember(${selectedGroup === "Women N" ? 2 : 5})"
+                     title="Add non-member">+</button>`
+                : ""
+            }
+          `;
 
       loadAllMembers();
     }
@@ -788,7 +795,8 @@
 
       if (!name || !name.trim()) return;
 
-      const { error } = await supabase
+
+      const { error } = await supabaseClient
         .from("members_name")
         .insert({
           name: name.trim(),
@@ -801,7 +809,7 @@
         return;
       }
 
-      alert("Non-member added successfully!");
+        alert("Non-member added successfully!");
 
       await loadAllMembers();
       renderTable();
