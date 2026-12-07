@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Evangelism Tracker - JFAAC Katsutadai</title>
+
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        /* GENERAL */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #263b63;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        /* SECTION */
+
+        .section {
+            margin-top: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .section h2 {
+            margin: 0;
+            padding: 13px 16px;
+            font-size: 18px;
+        }
+
+        /* SECTION COLORS */
+
+        .women h2 {
+            background: #fce4ec;
+            color: #ad1457;
+        }
+
+        .men h2 {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .youth h2 {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        /* TABLE */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            font-size: 13px;
+            color: #555;
+            background: #fafafa;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* TABLE COLUMN WIDTH */
+
+        th:nth-child(2),
+        td:nth-child(2) {
+            text-align: center;
+            width: 110px;
+        }
+
+        th:nth-child(3),
+        td:nth-child(3) {
+            width: 150px;
+        }
+
+        /* CHECKBOX */
+
+        input[type="checkbox"] {
+            width: 19px;
+            height: 19px;
+            cursor: pointer;
+            accent-color: #263b63;
+            vertical-align: middle;
+        }
+
+        input[type="checkbox"]:disabled {
+            cursor: wait;
+            opacity: 0.5;
+        }
+
+        /* DATE */
+
+        .date {
+            color: #555;
+            font-size: 13px;
+        }
+
+        /* STATUS */
+
+        .status {
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .error {
+            color: #d32f2f;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px 10px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            th,
+            td {
+                padding: 11px 8px;
+            }
+
+            th {
+                font-size: 12px;
+            }
+
+            td {
+                font-size: 13px;
+            }
+
+            th:nth-child(2),
+            td:nth-child(2) {
+                width: 85px;
+            }
+
+            th:nth-child(3),
+            td:nth-child(3) {
+                width: 115px;
+            }
+
+            .date {
+                font-size: 12px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Evangelism Tracker</h1>
+        <p class="subtitle">JFAAC Katsutadai</p>
+
+        <!-- WOMEN -->
+
+        <div class="section women">
+
+            <h2>Women</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Evangelized?</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="womenTable">
+                    <tr>
+                        <td colspan="3" class="status">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <!-- MEN -->
+
+        <div class="section men">
+
+            <h2>Men</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Evangelized?</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="menTable">
+                    <tr>
+                        <td colspan="3" class="status">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <!-- YOUTH -->
+
+        <div class="section youth">
+
+            <h2>Youth</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Evangelized?</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="youthTable">
+                    <tr>
+                        <td colspan="3" class="status">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        // ===================================
+        // SUPABASE CONNECTION
+        // ===================================
+
+        const SUPABASE_URL = "https://jwzujesqwuzgdsnwuqyp.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_2mDK2uVhzEYIUCTZlRK3RA_lZNJEpp4";
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+
+        // ===================================
+        // MINISTRY IDs
+        // ===================================
+
+        const MINISTRY = {
+            WOMEN_R: 1,
+            WOMEN_N: 2,
+            MEN: 3,
+            YOUTH: 4
+        };
+
+
+        // ===================================
+        // GET CURRENT LOCAL DATE
+        // ===================================
+
+        function getTodayDate() {
+
+            const today = new Date();
+
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, "0");
+            const day = String(today.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+
+        }
+
+
+        // ===================================
+        // FORMAT DATE
+        // ===================================
+
+        function formatDate(date) {
+
+            if (!date) return "—";
+
+            const parts = date.split("-");
+
+            const localDate = new Date(
+                Number(parts[0]),
+                Number(parts[1]) - 1,
+                Number(parts[2])
+            );
+
+            return localDate.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric"
+            });
+
+        }
+
+
+        // ===================================
+        // LOAD MEMBERS AND RECORDS
+        // ===================================
+
+        async function loadMembers() {
+
+            try {
+
+                // GET NON-MEMBERS
+
+                const { data: members, error: memberError } =
+                    await supabaseClient
+                        .from("members_name")
+                        .select("id, name, ministry_id, member_type")
+                        .order("name");
+
+                if (memberError) throw memberError;
+
+
+                // FILTER NON-MEMBERS
+
+                const nonMembers = members.filter(member => {
+
+                    const type = String(member.member_type || "")
+                        .trim()
+                        .toLowerCase()
+                        .replace(/[_ ]/g, "-");
+
+                    return type === "non-member";
+
+                });
+
+
+                // GET EVANGELISM RECORDS
+
+                const { data: records, error: recordError } =
+                    await supabaseClient
+                        .from("evangelism_records")
+                        .select("member_id, evangelized, evangelized_date");
+
+                if (recordError) throw recordError;
+
+
+                // CREATE RECORD LOOKUP
+
+                const recordMap = new Map();
+
+                records.forEach(record => {
+                    recordMap.set(String(record.member_id), record);
+                });
+
+
+                // GROUP MEMBERS
+
+                const women = nonMembers.filter(member =>
+                    [MINISTRY.WOMEN_R, MINISTRY.WOMEN_N]
+                        .includes(Number(member.ministry_id))
+                );
+
+                const men = nonMembers.filter(member =>
+                    Number(member.ministry_id) === MINISTRY.MEN
+                );
+
+                const youth = nonMembers.filter(member =>
+                    Number(member.ministry_id) === MINISTRY.YOUTH
+                );
+
+
+                // DISPLAY TABLES
+
+                renderTable("womenTable", women, recordMap);
+                renderTable("menTable", men, recordMap);
+                renderTable("youthTable", youth, recordMap);
+
+            }
+
+            catch (error) {
+
+                console.error("Loading error:", error);
+
+                ["womenTable", "menTable", "youthTable"]
+                    .forEach(id => {
+
+                        document.getElementById(id).innerHTML = `
+                            <tr>
+                                <td colspan="3" class="status error">
+                                    Error loading data.
+                                </td>
+                            </tr>
+                        `;
+
+                    });
+
+                alert("Unable to load data. Please check your Supabase connection.");
+
+            }
+
+        }
+
+
+        // ===================================
+        // RENDER TABLE
+        // ===================================
+
+        function renderTable(tableId, members, recordMap) {
+
+            const table = document.getElementById(tableId);
+
+            table.innerHTML = "";
+
+            if (members.length === 0) {
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="status">
+                            No non-members found.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+
+            members.forEach(member => {
+
+                const record = recordMap.get(String(member.id));
+
+                const isChecked = record?.evangelized === true;
+
+                const date = isChecked
+                    ? formatDate(record.evangelized_date)
+                    : "—";
+
+                const row = document.createElement("tr");
+
+
+                // NAME
+
+                const nameCell = document.createElement("td");
+                nameCell.textContent = member.name;
+
+
+                // CHECKBOX
+
+                const checkboxCell = document.createElement("td");
+
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+                checkbox.checked = isChecked;
+
+                checkbox.setAttribute(
+                    "aria-label",
+                    `Evangelized: ${member.name}`
+                );
+
+                checkboxCell.appendChild(checkbox);
+
+
+                // DATE
+
+                const dateCell = document.createElement("td");
+                dateCell.className = "date";
+                dateCell.textContent = date;
+
+
+                // CHECKBOX EVENT
+
+                checkbox.addEventListener("change", async () => {
+
+                    await saveEvangelism(
+                        member.id,
+                        checkbox,
+                        dateCell
+                    );
+
+                });
+
+
+                row.appendChild(nameCell);
+                row.appendChild(checkboxCell);
+                row.appendChild(dateCell);
+
+                table.appendChild(row);
+
+            });
+
+        }
+
+
+        // ===================================
+        // SAVE EVANGELISM RECORD
+        // ===================================
+
+        async function saveEvangelism(memberId, checkbox, dateCell) {
+
+            const isChecked = checkbox.checked;
+
+            const previousChecked = !isChecked;
+            const previousDate = dateCell.textContent;
+
+            checkbox.disabled = true;
+
+            const today = getTodayDate();
+
+            const record = {
+
+                member_id: memberId,
+                evangelized: isChecked,
+                evangelized_date: isChecked ? today : null
+
+            };
+
+
+            try {
+
+                const { error } = await supabaseClient
+                    .from("evangelism_records")
+                    .upsert(record, {
+                        onConflict: "member_id"
+                    });
+
+                if (error) throw error;
+
+
+                // UPDATE DATE DISPLAY
+
+                dateCell.textContent = isChecked
+                    ? formatDate(today)
+                    : "—";
+
+            }
+
+            catch (error) {
+
+                console.error("Save error:", error);
+
+                // RESTORE PREVIOUS VALUE
+
+                checkbox.checked = previousChecked;
+                dateCell.textContent = previousDate;
+
+                alert("Unable to save. Please try again.");
+
+            }
+
+            finally {
+
+                checkbox.disabled = false;
+
+            }
+
+        }
+
+
+        // ===================================
+        // INITIALIZE
+        // ===================================
+
+        loadMembers();
+
+    </script>
+
+</body>
+
+</html>
