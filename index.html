@@ -515,6 +515,45 @@
     }
 
 
+    let realtimeChannel = null;
+
+    function setupRealtime() {
+      if (realtimeChannel) return;
+
+      realtimeChannel = supabaseClient
+        .channel("attendance-live-sync")
+
+        // Listen for changes in members
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "members_name"
+          },
+          async () => {
+            console.log("Members updated!");
+            await loadAllMembers();
+          }
+        )
+
+        // Listen for changes in attendance
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "attendance"
+          },
+          async () => {
+            console.log("Attendance updated!");
+            await loadAttendanceForMonth();
+          }
+        )
+
+        .subscribe();
+    }
+
     function renderMemberRows(people, sundays) {
       let html = "";
 
@@ -819,6 +858,7 @@
     document.getElementById("month").addEventListener("change", render);
 
     render();
+    setupRealtime();
   </script>
 </body>
 </html>
