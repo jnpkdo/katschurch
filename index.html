@@ -259,7 +259,20 @@
       background: #d5e2ff;
     }
 
+    /* Table header */
+    .attendance-table th {
+      background-color: var(--table-header);
+      color: #263b63;
+    }
 
+    /* Alternating rows */
+    .attendance-table tr:nth-child(even) {
+      background-color: var(--table-light);
+    }
+
+    .attendance-table tr:nth-child(odd) {
+      background-color: #ffffff;
+    }
 
 
     /* MOBILE DESIGN */
@@ -714,11 +727,48 @@
     }
 
 
+    function updateTableColors() {
+      const colors = {
+        "Women R": {
+          header: "#e8bfc5",
+          light: "#fbf0f1"
+        },
+        "Women N": {
+          header: "#f5d0a8",
+          light: "#fff7ed"
+        },
+        "Men": {
+          header: "#b9cbea",
+          light: "#f0f5fc"
+        },
+        "Youth": {
+          header: "#bfdfc5",
+          light: "#f0f8f1"
+        },
+        "Kids": {
+          header: "#f3e3a4",
+          light: "#fffbed"
+        }
+      };
+
+      const selected = colors[selectedGroup] || colors["Men"];
+
+      document.documentElement.style.setProperty(
+        "--table-header",
+        selected.header
+      );
+
+      document.documentElement.style.setProperty(
+        "--table-light",
+        selected.light
+      );
+    }
+
     function renderTable() {
       const month = document.getElementById("month").value;
       const sundays = getSundays(month);
       const content = document.getElementById("attendanceContent");
-
+      updateTableColors();
       if (selectedGroup === "Weekly Total") {
         renderWeeklyTotal();
         return;
